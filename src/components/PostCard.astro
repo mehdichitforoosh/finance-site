@@ -1,0 +1,16 @@
+---
+import { t, fmtDate, type Lang } from '../i18n';
+const { post, lang } = Astro.props;
+const slug = post.id.split('/')[1];
+const tr = t[lang as Lang];
+---
+<article class="card">
+  <a href={`/${lang}/blog/${slug}/`} class="card-img" tabindex="-1" aria-hidden="true">
+    <img src={post.data.cover} alt="" width="1200" height="700" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+  </a>
+  <div class="card-body">
+    <p class="meta"><time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date, lang)}</time> · {post.data.readingMinutes} {tr.minutes}</p>
+    <h3><a href={`/${lang}/blog/${slug}/`}>{post.data.title}</a></h3>
+    <p>{post.data.description}</p>
+  </div>
+</article>

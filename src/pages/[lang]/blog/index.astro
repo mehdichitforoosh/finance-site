@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { LANGS, SITE, t, type Lang } from '../../../i18n';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const tr = t[lang];
+const posts = (await getCollection('blog', (p) => p.id.startsWith(`${lang}/`))).sort((a, c) => +c.data.date - +a.data.date);
+const site = Astro.site!.origin;
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'Blog', name: `${tr.blogHead} ${SITE.name[lang]}`, url: `${site}/${lang}/blog/`, inLanguage: tr.htmlLang,
+  blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: `${site}/${lang}/blog/${p.id.split('/')[1]}/`, datePublished: p.data.date.toISOString(), image: p.data.cover })) }];
+---
+<Base lang={lang} title={tr.blogHead} description={tr.blogSub} path="blog/" jsonld={jsonld} image={posts[0]?.data.cover}>
+  <div class="wrap page-head"><h1>{tr.blogHead}</h1><p class="meta" style="font-size:1.1rem">{tr.blogSub}</p></div>
+  <section style="padding-block-start:1.5rem"><div class="wrap grid">{posts.map((p) => <PostCard post={p} lang={lang} />)}</div></section>
+</Base>

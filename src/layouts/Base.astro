@@ -1,0 +1,96 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { SITE, t, dir, type Lang } from '../i18n';
+import Downloads from '../components/Downloads.astro';
+
+interface Props {
+  lang: Lang; title: string; description: string; path?: string; image?: string;
+  imageAlt?: string; type?: 'website' | 'article'; published?: Date; modified?: Date;
+  tags?: string[]; jsonld?: object[]; hasAlt?: boolean; noindex?: boolean;
+}
+const { lang, title, description, path = '', image, imageAlt, type = 'website', published, modified, tags = [], jsonld = [], hasAlt = true, noindex = false } = Astro.props;
+const tr = t[lang];
+const other: Lang = lang === 'fa' ? 'en' : 'fa';
+const site = Astro.site ?? new URL(SITE.url);
+const abs = (l: string) => new URL(`/${l}/${path}`, site).href;
+const canonical = abs(lang);
+const fullTitle = path === '' ? `${SITE.name[lang]} | ${title}` : `${title} | ${SITE.name[lang]}`;
+const og = new URL(image ?? SITE.ogDefault, site).href;
+const home = `/${lang}/`;
+---
+<!doctype html>
+<html lang={tr.htmlLang} dir={dir(lang)} class={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {hasAlt && <>
+    <link rel="alternate" hreflang="fa" href={abs('fa')} />
+    <link rel="alternate" hreflang="en" href={abs('en')} />
+    <link rel="alternate" hreflang="x-default" href={abs('fa')} />
+  </>}
+  <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
+  <meta name="theme-color" content="#0A2540" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" type="application/rss+xml" title={`${SITE.name[lang]} RSS`} href={`/${lang}/rss.xml`} />
+  <meta property="og:site_name" content={SITE.name[lang]} />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:alt" content={imageAlt ?? title} />
+  <meta property="og:locale" content={tr.locale} />
+  {hasAlt && <meta property="og:locale:alternate" content={t[other].locale} />}
+  {type === 'article' && published && <meta property="article:published_time" content={published.toISOString()} />}
+  {type === 'article' && modified && <meta property="article:modified_time" content={modified.toISOString()} />}
+  {tags.map((x) => <meta property="article:tag" content={x} />)}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={og} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Vazirmatn:wght@400;500;700;800&display=swap" />
+  {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  <ClientRouter />
+</head>
+<body>
+  <a class="skip" href="#main">{tr.skip}</a>
+  <header class="top">
+    <a class="brand" href={home} aria-label={SITE.name[lang]}>
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 21l5-6 4 3 7-9" fill="none" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>{SITE.name[lang]}</span>
+    </a>
+    <nav aria-label="Main">
+      <a href={`${home}#features`}>{tr.nav.features}</a>
+      <a href={`${home}#how`}>{tr.nav.how}</a>
+      <a href={`${home}blog/`}>{tr.nav.blog}</a>
+      <a href={`${home}#faq`}>{tr.nav.faq}</a>
+    </nav>
+    <div class="top-actions">
+      <a class="lang" href={`/${other}/${path}`} hreflang={other} lang={other} aria-label={tr.switchLabel} data-astro-reload>{tr.switchTo}</a>
+      <a class="btn btn-sm" href={`${home}#download`}>{tr.dl.short}</a>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div>
+        <strong>{SITE.name[lang]}</strong>
+        <p>{tr.tagline}</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href={`${home}blog/`}>{tr.nav.blog}</a>
+        <a href={`${home}#faq`}>{tr.nav.faq}</a>
+        <a href={`/${lang}/rss.xml`}>RSS</a>
+      </nav>
+      <p class="fine">© {new Date().getFullYear()} {SITE.name[lang]}. {tr.footer.rights} {tr.footer.note}</p>
+    </div>
+  </footer>
+</body>
+</html>

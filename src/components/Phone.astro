@@ -1,0 +1,64 @@
+---
+import '../styles/phone.css';
+import { SITE, t, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const p = t[lang].phone;
+const L = {
+  fa: { delta: '+۴٫۲٪', period: 'نسبت به ماه قبل', alloc: 'ترکیب دارایی‌ها', time: '۹:۴۱', toast: 'درآمد ثبت شد', toastAmt: '+۴۵ میلیون', budget: 'بودجه', pct: '۷۲٪', tabs: ['خانه', 'فعالیت', 'دارایی', 'بودجه', 'بیشتر'] },
+  en: { delta: '+4.2%', period: 'vs last month', alloc: 'Asset mix', time: '9:41', toast: 'Income recorded', toastAmt: '+45 M', budget: 'Budget', pct: '72%', tabs: ['Home', 'Activity', 'Portfolio', 'Budgets', 'More'] },
+}[lang];
+const widths = [25, 45, 20, 10];
+const icons = [
+  'M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z',
+  'M5 7h14M5 12h14M5 17h9',
+  'M12 4a8 8 0 108 8h-8z M14 3.2A8 8 0 0120.800 10H14z',
+  'M12 4v3M12 17v3M4 12h3M17 12h3M12 8a4 4 0 100 8 4 4 0 000-8z',
+  'M6 12h.01M12 12h.01M18 12h.01',
+];
+---
+<div class="dev-stage">
+  <div class="dev" role="img" aria-label={`${p.label}: ${lang === 'fa' ? '۴۸۲' : '482'} ${p.unit}`}>
+    <div class="dev-screen" aria-hidden="true">
+      <div class="dev-island"></div>
+      <div class="dev-ui">
+      <div class="dev-status"><span>{L.time}</span><span class="dev-batt"></span></div>
+
+      <div class="dev-head"><b>{SITE.name[lang]}</b><span>{p.month}</span></div>
+
+      <div class="dev-card">
+        <p class="dev-label">{p.label}</p>
+        <p class="dev-num"><span class="dev-count"></span><small>{p.unit}</small></p>
+        <p class="dev-delta"><i>{L.delta}</i> {L.period}</p>
+        <svg viewBox="0 0 200 80" class="dev-chart">
+          <defs>
+            <linearGradient id="dv-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2DD4BF" stop-opacity=".45" /><stop offset="1" stop-color="#2DD4BF" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path class="dev-area" fill="url(#dv-fill)" d="M0,62 C20,60 30,48 50,50 S80,34 100,36 S130,22 150,24 S180,10 200,6 L200,80 L0,80 Z" />
+          <path class="dev-line" pathLength="1" d="M0,62 C20,60 30,48 50,50 S80,34 100,36 S130,22 150,24 S180,10 200,6" />
+          <circle class="dev-dot" cx="198" cy="6.400" r="4" />
+        </svg>
+      </div>
+
+      <p class="dev-sec">{L.alloc}</p>
+      <div class="dev-seg">{p.rows.map(([, , c], i) => <i class={c} style={`--w:${widths[i]}`}></i>)}</div>
+      <ul class="dev-rows">
+        {p.rows.map(([n, v, c], i) => <li style={`--i:${i}`}><i class={`dev-ico ${c}`}></i><span>{n}</span><b>{v}</b></li>)}
+      </ul>
+
+      <div class="dev-tabs">
+        {L.tabs.map((x, i) => (
+          <span class={i === 0 ? 'on' : ''}>
+            <svg viewBox="0 0 24 24" fill={i === 0 ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={icons[i]} /></svg>
+            {x}
+          </span>
+        ))}
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dev-chip dev-toast" aria-hidden="true"><i class="dev-plus">+</i><span><b>{L.toast}</b><small>{L.toastAmt}</small></span></div>
+  <div class="dev-chip dev-ringchip" aria-hidden="true"><span class="dev-ring"></span><span><b>{L.pct}</b><small>{L.budget}</small></span></div>
+</div>

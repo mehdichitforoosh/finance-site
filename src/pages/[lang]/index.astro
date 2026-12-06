@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Downloads from '../../components/Downloads.astro';
+import Phone from '../../components/Phone.astro';
+import PostCard from '../../components/PostCard.astro';
+import { LANGS, SITE, t, type Lang } from '../../i18n';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const tr = t[lang];
+const b = tr.bento;
+const posts = (await getCollection('blog', (p) => p.id.startsWith(`${lang}/`))).sort((a, c) => +c.data.date - +a.data.date).slice(0, 3);
+const colors = ['var(--teal)', 'var(--amber)', 'var(--violet)'];
+const site = Astro.site!.origin;
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name[lang], url: `${site}/${lang}/`, logo: `${site}/favicon.svg` },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name[lang], url: `${site}/${lang}/`, inLanguage: tr.htmlLang },
+  { '@context': 'https://schema.org', '@type': 'MobileApplication', name: SITE.name[lang], description: tr.metaDesc, applicationCategory: 'FinanceApplication', operatingSystem: 'Android, iOS', inLanguage: ['fa', 'en'] },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tr.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base lang={lang} title={tr.tagline} description={tr.metaDesc} jsonld={jsonld}>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <h1>{tr.hero.h1}</h1>
+        <p class="lead">{tr.hero.sub}</p>
+        <ul class="chips">{tr.hero.chips.map((c) => <li>{c}</li>)}</ul>
+        <Downloads lang={lang} tone="dark" />
+        <p class="note">{tr.dl.note}</p>
+      </div>
+      <Phone lang={lang} />
+    </div>
+  </section>
+
+  <div class="trust"><div class="wrap trust-in">
+    {tr.trust.map(([h, p], i) => <div style={`--c:${colors[i]}`}><h3>{h}</h3><p>{p}</p></div>)}
+  </div></div>
+
+  <section id="features"><div class="wrap">
+    <div class="sec-head"><h2>{tr.featuresTitle}</h2><p>{tr.featuresSub}</p></div>
+    <div class="bento">
+      <div class="tile t-accounts"><h3>{b.accounts[0]}</h3><p>{b.accounts[1]}</p>
+        <ul class="mini">{b.accounts[2].map(([n, v, c]) => <li><i class={`dot ${c}`}></i>{n}<b>{v}</b></li>)}</ul></div>
+      <div class="tile t-split"><h3>{b.split[0]}</h3><p>{b.split[1]}</p>
+        <div class="seg" aria-hidden="true">{b.split[2].map(([, c, w]) => <i class={c} style={`--w:${w}`}></i>)}</div>
+        <div class="legend">{b.split[2].map(([n, c, w]) => <span><i class={`dot ${c}`}></i>{n}</span>)}</div></div>
+      <div class="tile t-budget"><h3>{b.budget[0]}</h3><p>{b.budget[1]}</p>
+        <div class="ring-wrap"><div class="ring"></div><b>{b.budget[2]}</b></div></div>
+      <div class="tile t-port"><h3>{b.portfolio[0]}</h3><p>{b.portfolio[1]}</p>
+        <div class="tags">{b.portfolio[2].map((x, i) => <span class={['teal', 'amber', 'violet', 'coral', 'sky'][i % 5]}>{x}</span>)}</div></div>
+      <div class="tile t-nw"><h3>{b.networth[0]}</h3><p>{b.networth[1]}</p>
+        <svg class="nw-line" viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><polyline pathLength="1" points="0,60 25,52 50,56 75,38 100,42 125,24 150,28 175,10 200,6" /></svg></div>
+      <div class="tile t-backup"><h3>{b.backup[0]}</h3><p>{b.backup[1]}</p></div>
+    </div>
+  </div></section>
+
+  <section id="how" class="how"><div class="wrap">
+    <div class="sec-head"><h2>{tr.howTitle}</h2></div>
+    <ol class="steps">{tr.steps.map(([h, p], i) => <li style={`--c:${colors[i]}`}><h3>{h}</h3><p>{p}</p></li>)}</ol>
+  </div></section>
+
+  <section id="blog"><div class="wrap">
+    <div class="row"><div class="sec-head"><h2>{tr.blogTitle}</h2></div><a class="more" href={`/${lang}/blog/`}>{tr.blogAll}</a></div>
+    <div class="grid">{posts.map((p) => <PostCard post={p} lang={lang} />)}</div>
+  </div></section>
+
+  <section id="faq" class="how"><div class="wrap">
+    <div class="sec-head"><h2>{tr.faqTitle}</h2></div>
+    <div class="faq-list">{tr.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div></section>
+
+  <section id="download"><div class="wrap">
+    <div class="cta"><h2>{tr.cta.h}</h2><p>{tr.cta.p}</p><Downloads lang={lang} tone="dark" /></div>
+  </div></section>
+</Base>
